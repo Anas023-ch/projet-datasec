@@ -10,6 +10,13 @@ Les données et paiements sont fictifs. Les démonstrations de vulnérabilités 
 
 Ce README constitue le guide final du projet : il présente les contributions, l'architecture, l'installation reproductible, les contrôles de sécurité, les preuves disponibles et les consignes de maintenance. Les résultats cités sont ceux documentés par le groupe.
 
+## Livrables finaux
+
+| Livrable | Fichier | Description |
+| --- | --- | --- |
+| Rapport final | [DataSec_Shop_Final.pdf](docs/DataSec_Shop_Final.pdf) | Rapport d'évaluation de sécurité complet — 52 pages |
+| Vidéo de démonstration | [DataSec_Shop_Demo.mp4](docs/DataSec_Shop_Demo.mp4) | Démonstration du projet — 2 min 23 s |
+
 ## Sommaire
 
 1. [Le groupe](#1-le-groupe)
@@ -56,11 +63,11 @@ Les contributions collectives à la boutique et aux pages par rôle sont documen
 | 6 | Protection des données sensibles | Ghali (au repos) + Nada (en transit) | ✅ Finalisée — hachage, AES-256-GCM, TLS entre PHP et MySQL et gestion des clés |
 | 7 | Audit et surveillance | Ghali (tables) + Nada (connexions, fraude) + PR #2 (page auditeur) | ✅ Finalisée — journaux, historique des prix, alertes de fraude |
 | 8 | Sauvegarde et restauration | Ghali | ✅ Finalisée — sauvegarde, contrôle d'intégrité et procédure de récupération |
-| 9 | Durcissement | **ANAS CHENTOUF** | ✅ Finalisée — sécurisation de la configuration et réduction de la surface d'exposition |
-| 10 | Incident simulé + enquête | **ANAS CHENTOUF** | ✅ Finalisée — exercice de détection, d'analyse et d'investigation |
+| 9 | Durcissement | **ANAS CHENTOUF** | ✅ Finalisée — 23/37 contrôles réussis avant durcissement, 37/37 après (rapport final, p. 31–33) |
+| 10 | Incident simulé + enquête | **ANAS CHENTOUF** | ✅ Finalisée — investigation et chronologie du 19 décembre 2026 (rapport final, p. 33–35) |
 | — | Boutique et pages par rôle | PR #2 | ✅ Fonctionnelle — catalogue, panier, commandes, stock, gestion des produits, finances, audit et administration |
 
-Les phases 9 et 10 sont indiquées comme finalisées conformément au statut communiqué par le groupe. Les preuves directement présentes dans ce dépôt sont détaillées aux sections 9 et 12 ; aucun résultat de test supplémentaire n'est supposé.
+Les phases 9 et 10 sont documentées dans le [rapport final](docs/DataSec_Shop_Final.pdf), notamment les résultats de durcissement et l'investigation d'incident. Les preuves et résultats du groupe sont détaillés aux sections 9 et 12.
 
 Les documents des PR #1, #2 et #4 conservent l'historique des contributions.
 
@@ -111,6 +118,8 @@ projet-datasec/
 ├── README.md                              <- ce fichier : point d'entrée
 ├── .gitignore                             <- bloque les secrets, clés, dumps, captures
 ├── docs/                                  <- documentation technique et historique des contributions
+│   ├── DataSec_Shop_Final.pdf               <- rapport final (52 pages)
+│   ├── DataSec_Shop_Demo.mp4                <- vidéo de démonstration (2 min 23 s)
 │   ├── LIVRAISON_FULLSTACK_AU_GROUPE.md   <- boutique et pages par rôle (PR #2)
 │   ├── LIVRAISON_DESIGN_V2.md             <- refonte visuelle (PR #2)
 │   ├── MANIFESTE_CHANGEMENTS.md           <- liste des fichiers modifiés / ajoutés (PR #2)
@@ -576,11 +585,11 @@ Les sauvegardes restent hors du dépôt, doivent être protégées au repos et n
 
 ### Phase 9 — Durcissement (ANAS CHENTOUF)
 
-La phase est déclarée finalisée. Le dépôt documente le moindre privilège, les comptes applicatifs distincts de root, la séparation des répertoires publics, la restriction des permissions sur les clés, l'obligation de transport sécurisé MySQL et la conservation des secrets hors versionnement. La validation de la configuration système effective dépend du poste ou de la VM.
+Le [rapport final](docs/DataSec_Shop_Final.pdf) (p. 31–33) documente une progression de **23 PASS / 14 FAIL avant durcissement à 37 PASS / 0 FAIL après durcissement**, avec un second contrôle sur un autre poste. Le dépôt présente également le moindre privilège, les comptes applicatifs distincts de root, la séparation des répertoires publics, les permissions des clés et TLS MySQL. Les résultats cités proviennent des tests rapportés par le groupe ; ils dépendent de l'environnement effectivement configuré.
 
 ### Phase 10 — Incident simulé et enquête (ANAS CHENTOUF)
 
-La phase est déclarée finalisée. Les journaux applicatifs, tentatives de connexion, historiques des prix et vues d'alerte constituent le dispositif de détection. Ils permettent d'analyser les événements anormaux, de reconstituer la chronologie et d'identifier les comptes et les opérations concernés, puis de documenter les mesures correctives. Le compte rendu horodaté spécifique de l'incident n'est pas reproduit ici ; aucun résultat non documenté n'est inventé.
+Le [rapport final](docs/DataSec_Shop_Final.pdf) (p. 33–35) présente l'investigation de l'incident simulé, les éléments de preuve et la chronologie du **19 décembre 2026**, notamment l'analyse des tentatives de connexion et des opérations anormales. Les journaux applicatifs, historiques et vues d'alerte permettent de corréler les événements et de documenter les mesures correctives.
 
 ---
 
@@ -664,7 +673,10 @@ git config --global user.email "votre.email@exemple.com"
 | Boutique | 17 cas de recette : 15 PASS observés et 2 PASS déclarés dans la fiche historique | [Recette fonctionnelle](docs/RECETTE_TESTS.md) |
 | Surveillance | 8 règles de fraude, vue de synthèse, historique des prix et journalisation | [Vues SQL](PROJET_DATASEC_DATABASE/database/datasec_rbac_v2_views.sql) |
 | Sauvegarde / restauration | Procédure et critères de récupération, `BACKUP_AND_RECOVERY_PASS` attendu | [Script de récupération](PROJET_DATASEC_DATABASE/scripts/datasec_backup_restore.sh) |
-| Durcissement et incident simulé | Phases 9 et 10 déclarées finalisées ; configuration effective et compte rendu spécifique à vérifier dans l'environnement et les justificatifs du groupe | [Contrôles de sécurité](#9-ce-qui-est-sécurisé-et-comment-le-prouver) |
+| Durcissement | 37 PASS / 0 FAIL après durcissement | [Rapport final, p. 31–33](docs/DataSec_Shop_Final.pdf) |
+| Incident simulé | Investigation et chronologie du 19 décembre 2026 | [Rapport final, p. 33–35](docs/DataSec_Shop_Final.pdf) |
+| Évaluation finale | 9 questions d'évaluation renseignées positivement selon le rapport | [Rapport final, p. 36](docs/DataSec_Shop_Final.pdf) |
+| Livrables | Rapport final et vidéo de démonstration disponibles | [PDF](docs/DataSec_Shop_Final.pdf) · [MP4](docs/DataSec_Shop_Demo.mp4) |
 
 ### Guide de démonstration finale
 
