@@ -56,13 +56,13 @@ Mise à jour : 21/11/2026, après la fusion des pull requests #1 (Phases 4-5), #
 | 1 | Conception de la base (schéma, contraintes) | Ghali | Schéma fait. **Cas de fraude par cas d'usage : fait** (PR #4, voir [9](#rbac-v2--un-compte-mysql-par-fonction-et-des-vues-par-cas-dusage)). **Manque** : ERD dessiné, classification des données, analyse CIA, modèle de menaces |
 | 2 | Rôles MySQL, RBAC, moindre privilège | Ghali + PR #2 + Nada (PR #4) | 3 rôles de test (**17 tests PASS**) + **RBAC v2** : un compte MySQL par fonction, **9 vues par cas d'usage** (demande du prof), faille `SET ROLE ALL` **corrigée** (`RBAC_V2_PASS`). **Manque** : compte DBA distinct de root, matrice d'accès dans le rapport |
 | 3 | Authentification sécurisée | Nada | **Fait** : connexion, sessions, déconnexion, blocage après 5 échecs, journalisation. Reste : section du rapport |
-| 4-5 | Vulnérabilité contrôlée + prévention de l'injection SQL | PR #1 | Recherche par SKU protégée + démonstration avant/après en ligne de commande (`SQL_INJECTION_DEMO_PASS`, testée sur la VM). **À renforcer** : montrer un impact réel (fuite de données) et une attaque sqlmap sur la VM |
+| 4-5 | Vulnérabilité contrôlée + prévention de l'injection SQL | ANAS CHENTOUF (PR #1) | Recherche par SKU protégée + démonstration avant/après en ligne de commande (`SQL_INJECTION_DEMO_PASS`, testée sur la VM). **À renforcer** : montrer un impact réel (fuite de données) et une attaque sqlmap sur la VM |
 | 6 | Protection des données sensibles | Ghali (au repos) + Nada (en transit) | **Fait** : Argon2id, AES-256-GCM, TLS 1.3 vérifié entre PHP et MySQL, preuves Wireshark. Reste : section du rapport |
 | — | Boutique et pages par rôle | PR #2 | **Fait** : catalogue, panier, commande, mes commandes, gestion des produits, finances, journaux, administration. Accès testés pour les 5 rôles |
 | 7 | Audit et surveillance | Ghali (tables) + Nada (connexions, fraude) + PR #2 (page auditeur) | Tables, journalisation des connexions et des actions, page de consultation, **8 vues de détection de fraude** affichées à l'auditeur, **trigger d'historique des prix**. **Manque** : triggers sur paiements / commandes, scénario d'alerte complet pour la démo |
 | 8 | Sauvegarde et restauration | Ghali | Testé (macOS). **Manque** : chiffrer le dump, test sur la VM / Windows |
-| 9 | Durcissement | — | **À faire** |
-| 10 | Incident simulé + enquête | — | **À faire** |
+| 9 | Durcissement | ANAS CHENTOUF | **À faire** |
+| 10 | Incident simulé + enquête | ANAS CHENTOUF | **À faire** |
 | — | Évaluation finale, rapport, vidéo, présentation | — | **À faire** |
 
 Estimation globale : **environ 60 %**.
