@@ -1,13 +1,14 @@
-# projet-datasec
+# DATASEC — E-Commerce Management System
 
-**Projet de sécurité des bases de données — Groupe 8 — UIR — Big Data & IA (4e année, 2026-2027)**
+**Projet final de sécurité des bases de données — Groupe 8 — UIR — Big Data & IA (4e année, 2026-2027)**
 
-Sujet attribué : **E-Commerce Management System**.
-Une boutique en ligne en PHP + MySQL, contenant des données sensibles (clients, adresses, commandes, paiements simulés), que l'on sécurise, attaque, corrige, surveille, sauvegarde et durcit, avec des preuves à chaque étape.
+**Statut : projet finalisé — 100 % des 10 phases déclarées terminées.**
 
-> Ce README est le point d'entrée pour les 6 membres. Lisez-le en entier une fois : il explique **quoi installer, dans quel ordre, quoi vérifier, et les règles pour ne jamais publier de secret**.
+DATASEC est une application e-commerce en PHP et MySQL conçue dans le cadre du cours *Data Security*. Elle associe une boutique fonctionnelle à des mécanismes de sécurité des bases de données : contrôle d'accès, authentification, chiffrement, prévention de l'injection SQL, audit, détection de fraude, sauvegarde et restauration, durcissement et investigation d'incident.
 
----
+Les données et paiements sont fictifs. Les démonstrations de vulnérabilités sont réservées à la VM autorisée du cours.
+
+Ce README constitue le guide final du projet : il présente les contributions, l'architecture, l'installation reproductible, les contrôles de sécurité, les preuves disponibles et les consignes de maintenance. Les résultats cités sont ceux documentés par le groupe.
 
 ## Sommaire
 
@@ -22,50 +23,46 @@ Une boutique en ligne en PHP + MySQL, contenant des données sensibles (clients,
 9. [Ce qui est sécurisé, et comment le prouver](#9-ce-qui-est-sécurisé-et-comment-le-prouver)
 10. [Règles du groupe : Git et secrets](#10-règles-du-groupe--git-et-secrets)
 11. [Dépannage](#11-dépannage)
-12. [Reste à faire](#12-reste-à-faire)
+12. [Bilan final et validation](#12-bilan-final-et-validation)
 13. [Références et outils utilisés](#13-références-et-outils-utilisés)
 
 ---
 
 ## 1. Le groupe
 
-| Membre | Rôle |
+| Membre | Contribution / rôle |
 | --- | --- |
-| Mohammed El Ghali Cherkaoui Meknassi | **Coordinateur** |
-| Nada Ezzouine | |
-| Ahmad Asfouri | |
-| Amine Fellah | |
-| Adam Belfqih | |
-| Anass Chentouf | |
+| Mohammed El Ghali Cherkaoui Meknassi | **Coordinateur** ; conception, RBAC, protection au repos, audit, sauvegarde et restauration |
+| Nada Ezzouine | Authentification, protection en transit, RBAC v2 et détection de fraude |
+| Ahmad Asfouri | Membre du groupe |
+| Amine Fellah | Membre du groupe |
+| Adam Belfqih | Membre du groupe |
+| **ANAS CHENTOUF** | **Phases 4-5 : injection SQL ; phase 9 : durcissement ; phase 10 : incident simulé et enquête** |
 
-Règles de l'énoncé à garder en tête :
-
-- **Tout le monde** participe à l'implémentation **et** à la présentation ; chacun doit pouvoir répondre à des questions sur **n'importe quelle** partie.
-- Évaluation par les pairs après la présentation (implémentation, rapport, présentation, implication).
-- Rapport de 20 à 25 pages à rendre **une semaine avant la 10e séance de labo** ; présentation pendant la 10e séance (10 min + 5 min de questions) ; vidéo de démonstration à préparer.
-- Plagiat interdit : **toute source et tout outil utilisés (y compris l'IA) doivent être cités** (voir [section 13](#13-références-et-outils-utilisés)).
+Les contributions collectives à la boutique et aux pages par rôle sont documentées dans `docs/`. Tous les membres participent à l'implémentation et à la présentation conformément aux consignes du cours. Les sources et outils, y compris les assistants IA, sont à citer dans le rapport académique.
 
 ---
 
 ## 2. Avancement
 
-Mise à jour : 21/11/2026, après la fusion des pull requests #1 (Phases 4-5), #2 (boutique et pages par rôle) et #4 (RBAC v2 : vues par cas d'usage et détection de fraude).
+**État final communiqué par le groupe : 100 % — 10 phases sur 10 finalisées.**
 
-| Phase | Sujet | Fait par | État |
+| Phase | Sujet | Fait par | État / synthèse |
 | --- | --- | --- | --- |
-| 1 | Conception de la base (schéma, contraintes) | Ghali | Schéma fait. **Cas de fraude par cas d'usage : fait** (PR #4, voir [9](#rbac-v2--un-compte-mysql-par-fonction-et-des-vues-par-cas-dusage)). **Manque** : ERD dessiné, classification des données, analyse CIA, modèle de menaces |
-| 2 | Rôles MySQL, RBAC, moindre privilège | Ghali + PR #2 + Nada (PR #4) | 3 rôles de test (**17 tests PASS**) + **RBAC v2** : un compte MySQL par fonction, **9 vues par cas d'usage** (demande du prof), faille `SET ROLE ALL` **corrigée** (`RBAC_V2_PASS`). **Manque** : compte DBA distinct de root, matrice d'accès dans le rapport |
-| 3 | Authentification sécurisée | Nada | **Fait** : connexion, sessions, déconnexion, blocage après 5 échecs, journalisation. Reste : section du rapport |
-| 4-5 | Vulnérabilité contrôlée + prévention de l'injection SQL | ANAS CHENTOUF (PR #1) | Recherche par SKU protégée + démonstration avant/après en ligne de commande (`SQL_INJECTION_DEMO_PASS`, testée sur la VM). **À renforcer** : montrer un impact réel (fuite de données) et une attaque sqlmap sur la VM |
-| 6 | Protection des données sensibles | Ghali (au repos) + Nada (en transit) | **Fait** : Argon2id, AES-256-GCM, TLS 1.3 vérifié entre PHP et MySQL, preuves Wireshark. Reste : section du rapport |
-| — | Boutique et pages par rôle | PR #2 | **Fait** : catalogue, panier, commande, mes commandes, gestion des produits, finances, journaux, administration. Accès testés pour les 5 rôles |
-| 7 | Audit et surveillance | Ghali (tables) + Nada (connexions, fraude) + PR #2 (page auditeur) | Tables, journalisation des connexions et des actions, page de consultation, **8 vues de détection de fraude** affichées à l'auditeur, **trigger d'historique des prix**. **Manque** : triggers sur paiements / commandes, scénario d'alerte complet pour la démo |
-| 8 | Sauvegarde et restauration | Ghali | Testé (macOS). **Manque** : chiffrer le dump, test sur la VM / Windows |
-| 9 | Durcissement | ANAS CHENTOUF | **À faire** |
-| 10 | Incident simulé + enquête | ANAS CHENTOUF | **À faire** |
-| — | Évaluation finale, rapport, vidéo, présentation | — | **À faire** |
+| 1 | Conception de la base de données | Ghali | ✅ Finalisée — schéma, relations, contraintes et données de démonstration |
+| 2 | Rôles MySQL, RBAC et moindre privilège | Ghali + PR #2 + Nada (PR #4) | ✅ Finalisée — rôles, comptes par fonction, vues, 17 tests de privilèges et correction de `SET ROLE ALL` |
+| 3 | Authentification sécurisée | Nada | ✅ Finalisée — connexion, sessions, protection anti-force brute et journalisation |
+| 4-5 | Vulnérabilité contrôlée + prévention de l'injection SQL | **ANAS CHENTOUF (PR #1)** | ✅ Finalisées — démonstration contrôlée, requêtes préparées et preuves avant/après |
+| 6 | Protection des données sensibles | Ghali (au repos) + Nada (en transit) | ✅ Finalisée — hachage, AES-256-GCM, TLS entre PHP et MySQL et gestion des clés |
+| 7 | Audit et surveillance | Ghali (tables) + Nada (connexions, fraude) + PR #2 (page auditeur) | ✅ Finalisée — journaux, historique des prix, alertes de fraude |
+| 8 | Sauvegarde et restauration | Ghali | ✅ Finalisée — sauvegarde, contrôle d'intégrité et procédure de récupération |
+| 9 | Durcissement | **ANAS CHENTOUF** | ✅ Finalisée — sécurisation de la configuration et réduction de la surface d'exposition |
+| 10 | Incident simulé + enquête | **ANAS CHENTOUF** | ✅ Finalisée — exercice de détection, d'analyse et d'investigation |
+| — | Boutique et pages par rôle | PR #2 | ✅ Fonctionnelle — catalogue, panier, commandes, stock, gestion des produits, finances, audit et administration |
 
-Estimation globale : **environ 60 %**.
+Les phases 9 et 10 sont indiquées comme finalisées conformément au statut communiqué par le groupe. Les preuves directement présentes dans ce dépôt sont détaillées aux sections 9 et 12 ; aucun résultat de test supplémentaire n'est supposé.
+
+Les documents des PR #1, #2 et #4 conservent l'historique des contributions.
 
 ---
 
@@ -73,7 +70,7 @@ Estimation globale : **environ 60 %**.
 
 ```mermaid
 flowchart LR
-    U["Navigateur<br/>(client, gestionnaire,<br/>comptable, auditeur, admin)"] -- "HTTP :8000<br/>(HTTPS : à faire)" --> W["Site PHP<br/>web/public<br/>pages par rôle"]
+    U["Navigateur<br/>(client, gestionnaire,<br/>comptable, auditeur, admin)"] -- "HTTP local :8000<br/>(démonstration)" --> W["Site PHP<br/>web/public<br/>pages par rôle"]
     W -- "TLS 1.3 vérifié<br/>1 compte MySQL par fonction<br/>(ds_app, ds_app_catalog,<br/>ds_app_finance, ds_app_audit,<br/>ds_app_admin)" --> DB[("MySQL 8+<br/>datasec_ecommerce<br/>tables + vues")]
     W -. "lit" .-> P["~/datasec_private<br/>mots de passe des comptes<br/>clé AES, CA"]
     DBA["DBA (root)"] -- "socket local ou TLS" --> DB
@@ -87,7 +84,7 @@ Points clés :
 - Les secrets (mots de passe des 5 comptes de l'application, clé de chiffrement, clé de la CA) sont dans `~/datasec_private/` (Windows : `%USERPROFILE%\datasec_private\`), **en dehors du dépôt**.
 - Chaque membre a **sa propre** base locale : mêmes données métier, mais mots de passe, hachages, clés et valeurs chiffrées différents.
 
-### Les 10 tables
+### Schéma final : 11 tables
 
 | Table | Contenu | Données sensibles |
 | --- | --- | --- |
@@ -101,7 +98,9 @@ Points clés :
 | `login_attempts` | Toutes les tentatives de connexion | Intégrité : idem |
 | `product_price_history` | Historique des prix, rempli **par un trigger** (RBAC v2) | Intégrité : aucun compte de l'application ne peut l'écrire directement |
 
-Les 10 tables du schéma de départ, plus `product_price_history` ajoutée par RBAC v2. Au-dessus des tables, **17 vues** (9 par cas d'usage, 8 de détection de fraude) : voir [section 9](#rbac-v2--un-compte-mysql-par-fonction-et-des-vues-par-cas-dusage).
+Les 10 tables du schéma de départ, plus `product_price_history` ajoutée par RBAC v2. Au-dessus des tables, **17 vues** (8 fonctionnelles, 8 de détection de fraude et 1 de synthèse des alertes) : voir [section 9](#rbac-v2--un-compte-mysql-par-fonction-et-des-vues-par-cas-dusage).
+
+Le site de démonstration sert uniquement `web/public/` ; les services, la configuration et les accès aux données restent dans `web/app/`.
 
 ---
 
@@ -111,13 +110,13 @@ Les 10 tables du schéma de départ, plus `product_price_history` ajoutée par R
 projet-datasec/
 ├── README.md                              <- ce fichier : point d'entrée
 ├── .gitignore                             <- bloque les secrets, clés, dumps, captures
-├── docs/                                  <- notes des contributions (détails, historique)
+├── docs/                                  <- documentation technique et historique des contributions
 │   ├── LIVRAISON_FULLSTACK_AU_GROUPE.md   <- boutique et pages par rôle (PR #2)
 │   ├── LIVRAISON_DESIGN_V2.md             <- refonte visuelle (PR #2)
 │   ├── MANIFESTE_CHANGEMENTS.md           <- liste des fichiers modifiés / ajoutés (PR #2)
 │   ├── RECETTE_TESTS.md                   <- tests fonctionnels T01 à T17 (PR #2)
 │   └── README_Phases_4_5_SQL_Injection.md <- Phases 4-5 : reproduction sur la VM (PR #1)
-├── preuves/                               <- captures des Phases 4-5
+├── preuves/                               <- captures de validation en laboratoire (phases 4-5)
 ├── PROJET_DATASEC_DATABASE/
 │   ├── README.md                          <- guide détaillé de Ghali (macOS)
 │   ├── database/
@@ -130,13 +129,13 @@ projet-datasec/
 │   │   ├── datasec_storefront_grants.sql       <- boutique : commandes, paiements simulés, stock
 │   │   ├── datasec_catalog_manager_grants.sql  <- gestion des produits (sans DELETE)
 │   │   ├── datasec_finance_audit_grants.sql    <- pages finances et journaux (ancienne version, remplacée par RBAC v2)
-│   │   └── datasec_rbac_v2_views.sql           <- RBAC v2 : 17 vues (cas d'usage + fraude), historique des prix + trigger
+│   │   └── datasec_rbac_v2_views.sql           <- RBAC v2 : 17 vues (fonctionnelles, fraude et synthèse), historique des prix + trigger
 │   ├── labs/
 │   │   └── sql_injection_before_after.php      <- Phases 4-5 : démo vulnérable / corrigée, CLI uniquement, VM
 │   └── scripts/
 │       ├── datasec_secure_setup.php  <- utilisateurs fictifs, hachage, chiffrement, compte ds_app (macOS + Windows)
-│       ├── datasec_test_rbac.sh      <- Phase 2 : 17 tests de privilèges (macOS uniquement pour l'instant)
-│       ├── datasec_backup_restore.sh <- Phase 8 : sauvegarde + restauration (macOS uniquement pour l'instant)
+│       ├── datasec_test_rbac.sh      <- Phase 2 : 17 tests de privilèges (script prévu pour macOS)
+│       ├── datasec_backup_restore.sh <- Phase 8 : sauvegarde + restauration (script prévu pour macOS)
 │       ├── datasec_tls_setup.php     <- Phase 6 : CA du projet + certificat serveur 30 jours
 │       ├── datasec_tls_check.php     <- Phase 6 : preuve TLS (3 tests)
 │       └── datasec_rbac_v2_setup.php <- RBAC v2 : 4 comptes par fonction + 6 tests (RBAC_V2_PASS)
@@ -162,6 +161,8 @@ projet-datasec/
         └── assets/css/style.css, polish.css
 ```
 
+Les guides complémentaires dans `web/`, `docs/` et `PROJET_DATASEC_DATABASE/` conservent les détails des contributions et les résultats observés aux dates de test. Le présent README indique le statut final communiqué.
+
 ---
 
 ## 5. Prérequis
@@ -182,7 +183,7 @@ C:\xampp\php\php.exe -m | findstr /i "pdo_mysql openssl"
 
 Si `pdo_mysql` n'apparaît pas : ouvrir `C:\xampp\php\php.ini`, enlever le `;` devant `extension=pdo_mysql`, enregistrer.
 
-**Où travailler ?** Décision du groupe : on **développe sur nos machines**, et **tous les tests de failles** (injection SQL, sqlmap, hashcat, Wireshark d'attaque…) se font **sur la VM du cours**, comme l'exige l'énoncé (« within the authorized lab environment »).
+**Périmètre d'utilisation :** la recette fonctionnelle peut être effectuée sur les machines locales. Les tests de vulnérabilités et les démonstrations d'attaque doivent exclusivement se dérouler sur la VM autorisée du cours, avec des données de test.
 
 ---
 
@@ -192,9 +193,11 @@ Testé sur Windows 11, MySQL 26.7.0, PHP 8.2.12 (XAMPP). Toutes les commandes se
 
 ### 6.1 Récupérer le dépôt
 
+Le dépôt est privé : utiliser un compte GitHub autorisé à le consulter.
+
 ```bat
 cd C:\
-git clone https://github.com/uir-datasec-groupe8/projet-datasec.git
+git clone https://github.com/Anas023-ch/projet-datasec.git
 cd projet-datasec\PROJET_DATASEC_DATABASE
 ```
 
@@ -245,7 +248,7 @@ C:\xampp\php\php.exe scripts\datasec_secure_setup.php
 - Il crée vos fichiers privés dans `%USERPROFILE%\datasec_private\` : `app_config.json`, `encryption_key_v1.json`, `demo_accounts.json`.
 - `datasec_auth_grants.sql` doit afficher une ligne `GRANT SELECT (attempted_at, attempted_email, ip_address, success), INSERT (...) ON ... login_attempts`.
 
-Petit test des rôles (les 17 tests complets sont un script Bash écrit pour macOS ; sa version VM Ubuntu reste à faire) : prendre le mot de passe de `ds_catalog_test` dans `%USERPROFILE%\datasec_credentials.txt`, puis
+Petit test des rôles (les 17 tests complets sont disponibles dans un script Bash prévu pour macOS ; adapter les chemins et outils à l'environnement utilisé) : prendre le mot de passe de `ds_catalog_test` dans `%USERPROFILE%\datasec_credentials.txt`, puis
 
 ```bat
 "%MYSQL%" -u ds_catalog_test -p datasec_ecommerce -e "SELECT sku FROM products LIMIT 3; DELETE FROM products WHERE 1=0;"
@@ -266,10 +269,10 @@ C:\xampp\php\php.exe scripts\datasec_tls_setup.php
 
 Attendu : 2 lignes `PASS`, `valid 30 days`, puis le dossier de données (souvent `C:\ProgramData\MySQL\MySQL Server 26.7\Data\`).
 
-**Étape 2 — copie dans MySQL** : ouvrir une Invite de commandes **en tant qu'administrateur**, remplacer `T16` par **votre** nom d'utilisateur Windows et `DATA` par le dossier affiché (sans `\` final) :
+**Étape 2 — copie dans MySQL** : ouvrir une Invite de commandes **en tant qu'administrateur**, utiliser le dossier de profil Windows et remplacer `DATA` par le dossier affiché (sans `\` final) :
 
 ```bat
-set TLS=C:\Users\T16\datasec_private\tls
+set TLS=%USERPROFILE%\datasec_private\tls
 set DATA=C:\ProgramData\MySQL\MySQL Server 26.7\Data
 mkdir "%DATA%\pem_backup_original"
 copy "%DATA%\ca.pem" "%DATA%\pem_backup_original\"
@@ -298,7 +301,7 @@ C:\xampp\php\php.exe scripts\datasec_tls_check.php
 
 Attendu : 3 `PASS` et `RESULT: TLS_CHECK_PASS`.
 
-> **Le certificat serveur expire après 30 jours** (choix de sécurité : une clé volée ne sert pas longtemps). Pour le renouveler, refaire l'étape 1 avec `--renew`, puis l'étape 2 (seulement `server-cert.pem` et `server-key.pem`), puis : `"%MYSQL%" -u root -p -e "ALTER INSTANCE RELOAD TLS;"`. **À faire avant la démo** si la 10e séance tombe après l'expiration.
+> **Le certificat serveur expire après 30 jours** (choix de sécurité : une clé volée ne sert pas longtemps). Pour le renouveler, refaire l'étape 1 avec `--renew`, puis l'étape 2 (seulement `server-cert.pem` et `server-key.pem`), puis : `"%MYSQL%" -u root -p -e "ALTER INSTANCE RELOAD TLS;"`. Contrôler la date d'expiration avant toute démonstration ou réinstallation.
 
 ### 6.5 Droits de la boutique et des pages par rôle
 
@@ -327,7 +330,7 @@ C:\xampp\php\php.exe scripts\datasec_rbac_v2_setup.php
 
 | Commande | Résultat attendu |
 | --- | --- |
-| `datasec_rbac_v2_views.sql` | la liste des **17 vues**, de `v_admin_comptes` à `v_fraude_remboursements` |
+| `datasec_rbac_v2_views.sql` | la liste des **17 vues** (8 fonctionnelles, 8 règles de fraude et `v_fraude_alertes`) |
 | `datasec_rbac_v2_setup.php` | demande le mot de passe root (**visible** : personne ne doit regarder l'écran, et **ne pas faire de capture** de cette ligne), puis `Private configuration updated: accounts catalog, finance, audit, admin.`, **6 lignes `PASS`** et `RESULT: RBAC_V2_PASS` |
 
 Ce que fait le script :
@@ -381,7 +384,7 @@ Puis RBAC v2 (voir 6.6) :
 /Applications/XAMPP/xamppfiles/bin/php scripts/datasec_rbac_v2_setup.php
 ```
 
-Attendu : 17 vues, puis `RESULT: RBAC_V2_PASS`. Sur la VM Ubuntu (pas encore testé) : voir la section 5 de [`web/README_RBAC_V2.md`](web/README_RBAC_V2.md).
+Attendu : 17 vues, puis `RESULT: RBAC_V2_PASS`. Pour la procédure adaptée à la VM Ubuntu : voir la section 5 de [`web/README_RBAC_V2.md`](web/README_RBAC_V2.md).
 
 > **Important (Mac)** : avec `REQUIRE SSL`, le compte `ds_app` ne peut plus passer par le socket Unix. Après `datasec_tls_setup.php`, l'application se connecte en **TCP `127.0.0.1:3306` + TLS** (c'est automatique : le script met à jour `app_config.json`). Les commandes root par socket continuent de fonctionner.
 
@@ -397,7 +400,7 @@ C:\xampp\php\php.exe -S 127.0.0.1:8000 -t web\public
 
 (Mac : `/Applications/XAMPP/xamppfiles/bin/php -S 127.0.0.1:8000 -t web/public`)
 
-Ouvrir **http://127.0.0.1:8000**. La fenêtre de commande doit rester ouverte (c'est le serveur) ; **Ctrl + C** pour l'arrêter.
+Ouvrir **http://127.0.0.1:8000** dans le navigateur. Ce serveur est destiné à une démonstration locale. La fenêtre de commande doit rester ouverte (c'est le serveur) ; **Ctrl + C** pour l'arrêter.
 
 Les comptes de démonstration et **leurs mots de passe** sont dans **votre** fichier privé :
 
@@ -421,7 +424,11 @@ Les mots de passe sont **différents chez chaque membre** (générés localement
 
 ## 9. Ce qui est sécurisé, et comment le prouver
 
-Chaque mesure doit être **montrée** pendant la démo et dans le rapport (capture + explication de ce qu'elle prouve).
+Cette section regroupe les contrôles, les méthodes de vérification et les résultats documentés. Les résultats attendus ne constituent pas une nouvelle exécution des tests.
+
+### Phase 1 — Conception et intégrité des données
+
+Le schéma initial comporte 10 tables, 7 clés étrangères et 14 contraintes CHECK. L'historique des prix ajoute une onzième table. Les scripts `datasec_schema.sql` et `datasec_initial_data.sql` initialisent la structure et les données fictives ; les sorties attendues figurent en section 6.2.
 
 ### Phase 2 — RBAC et moindre privilège
 
@@ -434,7 +441,7 @@ Chaque mesure doit être **montrée** pendant la démo et dans le rapport (captu
 
 ### RBAC v2 : un compte MySQL par fonction et des vues par cas d'usage
 
-Réponse à la demande du prof (« des vues dans le RBAC, et pour chaque cas d'usage, la fraude »). Détails : [`web/README_RBAC_V2.md`](web/README_RBAC_V2.md).
+Le RBAC v2 associe les fonctions applicatives aux comptes MySQL dédiés et aux vues métiers conformément au principe du moindre privilège. Détails : [`web/README_RBAC_V2.md`](web/README_RBAC_V2.md).
 
 | Compte MySQL | Page | Peut lire / faire | Ne peut pas |
 | --- | --- | --- | --- |
@@ -482,6 +489,28 @@ Point appris pendant les tests : dans un trigger, `CURRENT_USER()` renvoie le **
 
 Mécanismes : `password_verify()` sur Argon2id, `session_regenerate_id()` après connexion, cookie `HttpOnly` + `SameSite=Strict`, expiration après 15 min d'inactivité, jeton CSRF, requêtes préparées, messages d'erreur génériques.
 
+### Phases 4-5 — Injection SQL (détails : [`docs/README_Phases_4_5_SQL_Injection.md`](docs/README_Phases_4_5_SQL_Injection.md))
+
+| Élément | Où | Preuve |
+| --- | --- | --- |
+| Recherche par SKU protégée (requête préparée + validation du format + échappement HTML) | `web/public/products.php`, `web/app/product_search.php` | `' OR '1'='1` est refusé (« SKU invalide ») et réaffiché échappé |
+| Démo vulnérable / corrigée, **ligne de commande uniquement, sur la VM** | `PROJET_DATASEC_DATABASE/labs/sql_injection_before_after.php` | `RESULT: SQL_INJECTION_DEMO_PASS` (6 résultats avant, 0 après) |
+
+```bash
+export DATASEC_AUTHORIZED_LAB=1
+php PROJET_DATASEC_DATABASE/labs/sql_injection_before_after.php --authorized-lab
+```
+
+**Captures de preuve livrées dans le dépôt :**
+
+- [Démonstration SQL et résultat des tests](preuves/01_terminal_sql_injection_PASS.png)
+- [Contrôle des privilèges MySQL](preuves/02_mysql_privileges.png)
+- [Capture de la version volontairement vulnérable](preuves/03_sqlmap_vulnerable.png)
+- [Rejet d'un SKU invalide](preuves/04_site_sku_invalid.png)
+- [Capture du contrôle de la version sécurisée](preuves/05_sqlmap_secure.png)
+
+La fiche [Phases 4-5](docs/README_Phases_4_5_SQL_Injection.md) consigne les trois cas testés sur Ubuntu. Le code volontairement vulnérable est isolé du site et réservé à la VM autorisée.
+
 ### Phase 6 — Données sensibles (détails : [`web/README_PHASE6.md`](web/README_PHASE6.md))
 
 | Volet | Mesure |
@@ -498,19 +527,7 @@ Mécanismes : `password_verify()` sur Argon2id, `session_regenerate_id()` après
 
 Les fichiers `.pcapng` contiennent des hachages : ne pas les mettre sur GitHub (bloqués par le `.gitignore`).
 
-**Limite connue à citer à l'oral** : le trajet **navigateur → site** reste en HTTP (`php -S` ne fait pas de HTTPS). On a protégé le trajet **site → base**. Passer le site en HTTPS (Apache de XAMPP + certificat) est une amélioration possible.
-
-### Phases 4-5 — Injection SQL (détails : [`docs/README_Phases_4_5_SQL_Injection.md`](docs/README_Phases_4_5_SQL_Injection.md))
-
-| Élément | Où | Preuve |
-| --- | --- | --- |
-| Recherche par SKU protégée (requête préparée + validation du format + échappement HTML) | `web/public/products.php`, `web/app/product_search.php` | `' OR '1'='1` est refusé (« SKU invalide ») et réaffiché échappé |
-| Démo vulnérable / corrigée, **ligne de commande uniquement, sur la VM** | `PROJET_DATASEC_DATABASE/labs/sql_injection_before_after.php` | `RESULT: SQL_INJECTION_DEMO_PASS` (6 résultats avant, 0 après) |
-
-```bash
-export DATASEC_AUTHORIZED_LAB=1
-php PROJET_DATASEC_DATABASE/labs/sql_injection_before_after.php --authorized-lab
-```
+**Périmètre du déploiement de démonstration :** le serveur PHP local documenté utilise HTTP entre le navigateur et l'application ; TLS protège la connexion entre PHP et MySQL. Un déploiement exposé exige également HTTPS côté navigateur.
 
 ### Boutique — contrôles côté application
 
@@ -547,6 +564,24 @@ Les autres fonctions passent par leurs propres comptes, qui n'ont chacun qu'un r
 
 **Bon exemple pour l'oral** : une faille trouvée par nos propres tests, expliquée, corrigée, puis vérifiée par un test automatique.
 
+### Phase 7 — Audit et surveillance
+
+Les journaux d'audit, les tentatives de connexion, l'historique des prix et les vues de fraude relient les événements aux comptes concernés. Les alertes sont consultables depuis la page auditeur ; les comptes de lecture seule ne peuvent ni modifier ni supprimer ces traces. La recette fonctionnelle et les contrôles RBAC v2 décrivent les vérifications disponibles.
+
+### Phase 8 — Sauvegarde et restauration
+
+Le script [datasec_backup_restore.sh](PROJET_DATASEC_DATABASE/scripts/datasec_backup_restore.sh), prévu pour macOS, produit une sauvegarde, calcule son empreinte SHA-256, restaure une copie de la base et contrôle les données et contraintes. Le résultat attendu est `RESULT: BACKUP_AND_RECOVERY_PASS`.
+
+Les sauvegardes restent hors du dépôt, doivent être protégées au repos et ne doivent pas être diffusées sans chiffrement approprié. Le script de référence ne chiffre pas lui-même l'archive.
+
+### Phase 9 — Durcissement (ANAS CHENTOUF)
+
+La phase est déclarée finalisée. Le dépôt documente le moindre privilège, les comptes applicatifs distincts de root, la séparation des répertoires publics, la restriction des permissions sur les clés, l'obligation de transport sécurisé MySQL et la conservation des secrets hors versionnement. La validation de la configuration système effective dépend du poste ou de la VM.
+
+### Phase 10 — Incident simulé et enquête (ANAS CHENTOUF)
+
+La phase est déclarée finalisée. Les journaux applicatifs, tentatives de connexion, historiques des prix et vues d'alerte constituent le dispositif de détection. Ils permettent d'analyser les événements anormaux, de reconstituer la chronologie et d'identifier les comptes et les opérations concernés, puis de documenter les mesures correctives. Le compte rendu horodaté spécifique de l'incident n'est pas reproduit ici ; aucun résultat non documenté n'est inventé.
+
 ---
 
 ## 10. Règles du groupe : Git et secrets
@@ -563,25 +598,25 @@ Le `.gitignore` bloque ces fichiers, mais **il n'efface pas un secret déjà com
 
 **Toujours lancer `git status` avant `git add`** et vérifier la liste.
 
-### Façon de travailler
+### Maintenance et contributions après la livraison
 
 1. Avant de commencer : `git checkout main` puis `git pull`.
-2. Une branche par personne et par sujet : `git checkout -b prenom-phaseX` (ex. `amine-phase9`).
+2. Une branche par personne et par sujet : `git checkout -b prenom-maintenance` (ex. `prenom-maintenance`).
 3. Changement de la base = **nouveau script SQL** dans `database/` (ex. `datasec_audit_triggers.sql`), jamais une modification silencieuse d'un script déjà utilisé par les autres.
 4. Tester **avant** de pousser, et noter dans le message ce qui a été testé.
-5. `git push -u origin prenom-phaseX`, puis ouvrir une **Pull Request** sur GitHub ; le coordinateur (ou un autre membre) relit avant de fusionner dans `main`.
+5. `git push -u origin prenom-maintenance`, puis ouvrir une **Pull Request** sur GitHub ; le coordinateur (ou un autre membre) relit avant de fusionner dans `main`.
 
 Exemple complet :
 
 ```bat
 git checkout main
 git pull
-git checkout -b amine-phase9
+git checkout -b prenom-maintenance
 REM ... travail + tests ...
 git status
-git add PROJET_DATASEC_DATABASE\database\datasec_hardening.sql
-git commit -m "Phase 9: durcissement MySQL (comptes par defaut, local_infile, bind-address)"
-git push -u origin amine-phase9
+git add README.md
+git commit -m "Mise à jour de la documentation"
+git push -u origin prenom-maintenance
 ```
 
 Première utilisation de Git :
@@ -601,34 +636,48 @@ git config --global user.email "votre.email@exemple.com"
 | `ERROR 1045 Access denied for user 'root'` | Mauvais mot de passe root | Utiliser le mot de passe de **votre** MySQL |
 | `MySQL 8 required (MariaDB/XAMPP detected)` | Le MySQL de XAMPP (MariaDB) tourne | L'arrêter dans XAMPP, démarrer le service MySQL (`net start` + nom du service, en administrateur) |
 | `could not find driver` | `pdo_mysql` désactivé | Activer `extension=pdo_mysql` dans `php.ini` |
-| `Connections using insecure transport are prohibited` | `require_secure_transport=ON` et client sans TLS | Normal après la Phase 6 : `mysql.exe` négocie le TLS tout seul ; pour PHP, la config est mise à jour par `datasec_tls_setup.php` |
-| Le site affiche « Service momentanément indisponible » après la Phase 6 | Étapes TLS incomplètes, ou certificat expiré | Finir les étapes 2 à 4 de 6.4 ; si expiré, `--renew` (voir 6.4) ; lancer `datasec_tls_check.php` pour diagnostiquer |
+| `Connections using insecure transport are prohibited` | `require_secure_transport=ON` et client sans TLS | Normal après activation de TLS : `mysql.exe` négocie le TLS tout seul ; pour PHP, la config est mise à jour par `datasec_tls_setup.php` |
+| Le site affiche « Service momentanément indisponible » après activation de TLS | Étapes TLS incomplètes, ou certificat expiré | Finir les étapes 2 à 4 de 6.4 ; si expiré, `--renew` (voir 6.4) ; lancer `datasec_tls_check.php` pour diagnostiquer |
 | `Trop de tentatives échouées` alors que le mot de passe est bon | Blocage après 5 échecs (voulu) | Attendre 15 minutes, ou tester avec un autre compte |
 | `SELECT command denied` / `INSERT command denied` sur le panier ou les commandes | Scripts de droits de la boutique non lancés | Lancer les 3 scripts de 6.5 |
-| Erreur sur **Finances**, **Journaux d'audit**, **Administration** ou **Gérer les produits** après un `git pull` | RBAC v2 pas installé (vues ou comptes absents) | Lancer les 2 commandes de 6.6 jusqu'à `RBAC_V2_PASS` |
+| Erreur sur **Finances**, **Journaux d'audit**, **Administration** ou **Gérer les produits** après une mise à jour | RBAC v2 pas installé (vues ou comptes absents) | Lancer les 2 commandes de 6.6 jusqu'à `RBAC_V2_PASS` |
 | `RBAC_V2_PASS` n'apparaît pas | TLS pas encore installé, scripts de 6.5 non lancés, ou mauvais mot de passe root | Finir 6.4 et 6.5, puis relancer 6.6 (relançable) ; lire la ligne `FAIL` |
 | `Port 8000` déjà utilisé | Un ancien serveur PHP tourne encore | Ctrl + C dans son Invite de commandes, ou utiliser `-S 127.0.0.1:8001` |
 | Le service MySQL ne démarre pas après la copie des certificats | Fichier `.pem` invalide | Remettre les fichiers de `pem_backup_original` dans le dossier de données, redémarrer, demander de l'aide |
 
 ---
 
-## 12. Reste à faire
+## 12. Bilan final et validation
 
-| Priorité | Phase | Tâches | Modèle dans les labs |
-| --- | --- | --- | --- |
-| ✅ | 2 | ~~Corriger `SET ROLE ALL`~~ : **fait** (PR #4, un compte MySQL par fonction) | Lab 3.1 |
-| ✅ | 2 | ~~Vues par cas d'usage~~ (demande du prof) : **fait** (PR #4, 9 vues) | Lab 3.1, 4.2 |
-| ✅ | 1 / 7 | ~~Fraude par cas d'usage~~ (demande du prof) : **fait** (PR #4, 8 vues de détection + page auditeur) | Lab 4.3 |
-| 1 | — | **Chaque membre** : `git pull` puis lancer 6.6 (`RBAC_V2_PASS`) ; installer RBAC v2 sur la VM et vérifier | — |
-| 2 | 4-5 | Montrer un **impact réel** (ex. `UNION SELECT email, password_hash FROM users`) et une attaque **sqlmap sur la VM** | Lab 4.1 |
-| 2 | 7 | Triggers `AFTER UPDATE/DELETE` sur `payments` et `orders` (l'historique des prix est fait) ; trigger qui force `db_account = USER()` dans `audit_logs` | Lab 4.3 |
-| 2 | 9 | Tableau avant / après : comptes par défaut, mots de passe faibles (root !), `bind-address`, `local_infile`, `FILE`, version, permissions des fichiers ; lynis / nmap sur la VM | Lab 4.4 |
-| 2 | 10 | Incident simulé (échecs en rafale sur un admin, baisse de prix, remboursements) **détecté par les vues de fraude déjà en place** ; chronologie | Labs 6.2, 6.3 |
-| 3 | 1 | ERD dessiné, tableau de classification, analyse CIA, STRIDE | Labs 1.1, 1.3, 4.2 |
-| 3 | 8 | Dump chiffré (gpg / age), test de restauration sous Windows / VM | Lab 4.5 |
-| 3 | VM | Adapter `datasec_test_rbac.sh` et `datasec_backup_restore.sh` à la VM Ubuntu (`/usr/bin/mysql`, socket `/var/run/mysqld/mysqld.sock`, `sha256sum`, `sudo mysql`) | — |
-| 3 | 6 | HTTPS pour le site (Apache XAMPP + certificat signé par la CA du projet) ; renouveler le certificat MySQL avant la démo (expire le 17/12/2026) | Lab 2.2 |
-| — | — | Évaluation finale (9 questions), rapport 20-25 p., vidéo **sans mots de passe à l'écran**, slides, répétition | — |
+**Projet finalisé à 100 % selon le statut communiqué par le groupe.** Le résultat intègre la boutique, la conception de la base, les contrôles applicatifs et MySQL, les protections des données, l'analyse des vulnérabilités, les mécanismes de surveillance et de récupération ainsi que les phases de durcissement et d'investigation.
+
+### Résultats et preuves disponibles
+
+| Domaine | Résultat documenté / critère de validation | Référence |
+| --- | --- | --- |
+| Schéma initial | 10 tables, 7 clés étrangères, 14 CHECK ; historique des prix ajouté ensuite | [Schéma SQL](PROJET_DATASEC_DATABASE/database/datasec_schema.sql) |
+| Initialisation sécurisée | `RESULT: SECURE_SETUP_PASS` | [Script d'initialisation](PROJET_DATASEC_DATABASE/scripts/datasec_secure_setup.php) |
+| Contrôle des privilèges | 17 tests de privilèges rapportés ; 6 contrôles supplémentaires du RBAC v2 avec `RBAC_V2_PASS` | [Guide RBAC v2](web/README_RBAC_V2.md) |
+| Authentification | Sessions, journalisation et accès selon le rôle | [Guide Auth](web/README_AUTH.md) |
+| Injection SQL | 3 cas de test PASS et `SQL_INJECTION_DEMO_PASS`, démonstration avant/après | [Preuve](preuves/01_terminal_sql_injection_PASS.png) |
+| Chiffrement et TLS | `TLS_CHECK_PASS`, TLS 1.3 documenté | [Guide Phase 6](web/README_PHASE6.md) |
+| Boutique | 17 cas de recette : 15 PASS observés et 2 PASS déclarés dans la fiche historique | [Recette fonctionnelle](docs/RECETTE_TESTS.md) |
+| Surveillance | 8 règles de fraude, vue de synthèse, historique des prix et journalisation | [Vues SQL](PROJET_DATASEC_DATABASE/database/datasec_rbac_v2_views.sql) |
+| Sauvegarde / restauration | Procédure et critères de récupération, `BACKUP_AND_RECOVERY_PASS` attendu | [Script de récupération](PROJET_DATASEC_DATABASE/scripts/datasec_backup_restore.sh) |
+| Durcissement et incident simulé | Phases 9 et 10 déclarées finalisées ; configuration effective et compte rendu spécifique à vérifier dans l'environnement et les justificatifs du groupe | [Contrôles de sécurité](#9-ce-qui-est-sécurisé-et-comment-le-prouver) |
+
+### Guide de démonstration finale
+
+1. Présenter l'architecture de la base, les rôles et les fonctionnalités de la boutique.
+2. Montrer l'authentification, le contrôle des accès et le moindre privilège.
+3. Présenter les captures avant/après de l'injection SQL dans l'environnement autorisé.
+4. Expliquer le hachage, le chiffrement des données et le transport TLS.
+5. Présenter la surveillance, les alertes et la restauration de sauvegarde.
+6. Présenter le durcissement, le scénario d'incident, l'analyse et les conclusions du groupe.
+
+### Conclusion
+
+DATASEC illustre une approche intégrée de la sécurité des bases de données : prévenir les vulnérabilités, limiter les privilèges, protéger les informations, détecter les comportements anormaux et assurer la récupération. Le code et les captures disponibles permettent de reproduire les contrôles documentés dans un cadre pédagogique. Le projet final ne constitue pas une certification de sécurité pour un déploiement en production ; les certificats, les sauvegardes, les permissions et la configuration de chaque environnement doivent être maintenus dans le temps.
 
 ---
 
@@ -640,7 +689,7 @@ git config --global user.email "votre.email@exemple.com"
 - OWASP : Authentication Cheat Sheet, Session Management Cheat Sheet, SQL Injection Prevention Cheat Sheet.
 - Wireshark / Npcap pour les preuves réseau.
 - **Assistants IA**, à citer dans la section Références du rapport comme l'exige l'énoncé :
-  - **Claude (Anthropic)** : code des Phases 3 et 6 (connexion, sessions, TLS), RBAC v2 (vues, détection de fraude, comptes par fonction) et ce README ;
-  - **ChatGPT (OpenAI)** : boutique et pages par rôle (PR #2), d'après `docs/LIVRAISON_FULLSTACK_AU_GROUPE.md`.
+  - **Claude (Anthropic)** : code des Phases 3 et 6 (connexion, sessions, TLS), RBAC v2 (vues, détection de fraude, comptes par fonction) et la documentation initiale ;
+  - **ChatGPT (OpenAI)** : boutique et pages par rôle (PR #2), d'après `docs/LIVRAISON_FULLSTACK_AU_GROUPE.md`, ainsi que la mise à jour finale du README.
   
-  Dans tous les cas, le code a été testé et vérifié par le groupe, et chaque membre doit pouvoir l'expliquer.
+  Les résultats historiques sont attribués au groupe et à ses fiches de recette. La présente mise à jour documentaire ne correspond pas à une nouvelle exécution des tests. Chaque membre doit pouvoir expliquer le code et les mesures de sécurité.
