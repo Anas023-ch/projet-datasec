@@ -1,0 +1,40 @@
+# PROJET DATASEC - fichiers qui ne doivent JAMAIS aller sur GitHub.
+# Rappel : le .gitignore n'efface pas un secret deja committe. Si cela arrive,
+# prevenir le groupe, retirer le fichier du suivi ET changer le secret expose.
+
+# Secrets locaux de chaque membre (normalement hors du depot, par securite)
+datasec_private/
+datasec_credentials.txt
+datasec_rbac_results.txt
+app_config.json
+demo_accounts.json
+encryption_key_*.json
+
+# Cles et certificats TLS
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+tls/
+
+# Sauvegardes et exports de base (contiennent des donnees chiffrees et des hachages)
+datasec_backups/
+*.sql.gz
+*.dump
+backup_*.sql
+dump_*.sql
+
+# Captures reseau (contiennent les requetes et les hachages en clair "avant TLS")
+*.pcap
+*.pcapng
+captures_phase*/
+
+# Systeme / editeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.log
